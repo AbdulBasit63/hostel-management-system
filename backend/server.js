@@ -14,15 +14,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/rooms", roomRoutes);
-app.use("/api/applications", applicationRoutes);
-
-app.get("/api", (req, res) => {
-  res.send("Hostel Management System API is running...");
-});
-
 // ---- MongoDB connection (cached for serverless environments like Vercel) ----
 let isConnected = false;
 
@@ -35,7 +26,7 @@ async function connectDB() {
   console.log("MongoDB connected");
 }
 
-// Connect on every incoming request (safe/cached) before handling it
+// IMPORTANT: connect to DB BEFORE any route handles the request
 app.use(async (req, res, next) => {
   try {
     await connectDB();
@@ -46,9 +37,16 @@ app.use(async (req, res, next) => {
   }
 });
 
-// ---- Local development only: start a normal server with app.listen ----
-// On Vercel, this file is imported as a serverless function instead,
-// so app.listen is skipped there (Vercel sets process.env.VERCEL = "1").
+// Routes (registered AFTER the DB-connect middleware now)
+app.use("/api/auth", authRoutes);
+app.use("/api/rooms", roomRoutes);
+app.use("/api/applications", applicationRoutes);
+
+app.get("/api", (req, res) => {
+  res.send("Hostel Management System API is running...");
+});
+
+// ---- Local development only ----
 if (!process.env.VERCEL) {
   const PORT = process.env.PORT || 5000;
   connectDB()
