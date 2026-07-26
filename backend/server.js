@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config();
 
+mongoose.set("bufferTimeoutMS", 30000);
+
 const authRoutes = require("./routes/authRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
@@ -27,8 +29,8 @@ let isConnected = false;
 async function connectDB() {
   if (isConnected) return;
   await mongoose.connect(process.env.MONGO_URI, {
-  serverSelectionTimeoutMS: 30000,
-});
+    serverSelectionTimeoutMS: 30000,
+  });
   isConnected = true;
   console.log("MongoDB connected");
 }
